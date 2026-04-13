@@ -1,0 +1,36 @@
+{
+  "totalDocs": 3,
+  "lastUpdated": "2026-04-12T18:56:36.785Z",
+  "documents": [
+    {
+      "docId": "DOC_000001",
+      "filename": "John Smith_test.docx",
+      "uploadedDate": "2026-04-12T13:17:58.860Z",
+      "person": "John Smith",
+      "subject": "Employee File - Initial Upload",
+      "date": "2026-04-12",
+      "label": "Approved",
+      "color": "#51CF66"
+    },
+    {
+      "docId": "DOC_000002",
+      "filename": "Kuzano_Marina Outline.pdf",
+      "uploadedDate": "2026-04-12T18:19:08.530Z",
+      "person": "Kuzano",
+      "subject": "Initiative",
+      "date": "2026-04-12",
+      "label": "Pending",
+      "color": "#FF6B6B"
+    },
+    {
+      "docId": "DOC_000003",
+      "filename": "1v231v2_Outline Questions.pdf",
+      "uploadedDate": "2026-04-12T18:56:36.784Z",
+      "person": "1v231v2",
+      "subject": "312v123v",
+      "date": "2026-04-12",
+      "label": "Pending",
+      "color": "#FF6B6B"
+    }
+  ]
+}

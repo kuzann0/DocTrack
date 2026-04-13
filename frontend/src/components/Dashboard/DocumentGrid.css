@@ -1,0 +1,60 @@
+/* Document Grid Layout Styles */
+
+.document-grid {
+  /* Default flex layout for list view */
+}
+
+.document-grid.list {
+  gap: 0.3rem !important;
+}
+
+.document-grid.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 5rem 2rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  margin: 0;
+}
+
+.empty-state-hint {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+  font-weight: 400;
+}
+
+@media (max-width: 1024px) {
+  .document-grid.grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .document-grid {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .document-grid.grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
