@@ -93,11 +93,12 @@ function PreviewContent({ document }) {
   );
 }
 
-export default function DocumentView({ document, onClose }) {
+export default function DocumentView({ document, onClose, onArchiveChange }) {
   const [activeTab, setActiveTab] = useState('preview');
   const [metadata, setMetadata] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [archiving, setArchiving] = useState(false);
 
   useEffect(() => {
     loadDocumentDetails();
@@ -119,6 +120,40 @@ export default function DocumentView({ document, onClose }) {
     }
   };
 
+  const handleArchive = async () => {
+    if (!window.confirm('Are you sure you want to archive this document?')) return;
+    
+    try {
+      setArchiving(true);
+      await documentAPI.archive(document.docId);
+      if (onArchiveChange) {
+        onArchiveChange(document.docId, true);
+      }
+      onClose();
+    } catch (err) {
+      console.error('Error archiving document:', err);
+      alert('Failed to archive document');
+    } finally {
+      setArchiving(false);
+    }
+  };
+
+  const handleUnarchive = async () => {
+    try {
+      setArchiving(true);
+      await documentAPI.unarchive(document.docId);
+      if (onArchiveChange) {
+        onArchiveChange(document.docId, false);
+      }
+      loadDocumentDetails();
+    } catch (err) {
+      console.error('Error unarchiving document:', err);
+      alert('Failed to unarchive document');
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   const formatDate = (dateString) => {
     try {
       return new Date(dateString).toLocaleString();
@@ -133,13 +168,26 @@ export default function DocumentView({ document, onClose }) {
     <Modal isOpen={true} onClose={onClose} size="large">
       <div className="document-view">
         <div className="view-header">
-          <h2>{doc.filename}</h2>
-          <span 
-            className="view-label-badge" 
-            style={{ backgroundColor: doc.color || '#FF6B6B' }}
-          >
-            {doc.label}
-          </span>
+          <div className="view-header-title">
+            <h2>{doc.filename}</h2>
+            {doc.isArchived && <span className="archived-badge">Archived</span>}
+          </div>
+          <div className="view-header-actions">
+            <span 
+              className="view-label-badge" 
+              style={{ backgroundColor: doc.color || '#FF6B6B' }}
+            >
+              {doc.label}
+            </span>
+            <button 
+              className={`archive-btn ${doc.isArchived ? 'unarchive' : ''}`}
+              onClick={doc.isArchived ? handleUnarchive : handleArchive}
+              disabled={archiving}
+              title={doc.isArchived ? 'Unarchive document' : 'Archive document'}
+            >
+              {archiving ? 'Processing...' : (doc.isArchived ? '↻ Unarchive' : '📦 Archive')}
+            </button>
+          </div>
         </div>
 
         <div className="view-tabs">

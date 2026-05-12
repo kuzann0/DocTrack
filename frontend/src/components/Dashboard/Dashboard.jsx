@@ -101,6 +101,10 @@ export default function Dashboard({ onUploadClick }) {
         <DocumentView
           document={selectedDoc}
           onClose={() => setSelectedDoc(null)}
+          onArchiveChange={() => {
+            setSelectedDoc(null);
+            refetch();
+          }}
         />
       )}
     </div>

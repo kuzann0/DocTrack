@@ -58,6 +58,21 @@ export const documentAPI = {
   delete: async (docId) => {
     return api.delete(`/documents/${docId}`);
   },
+
+  // Archive document
+  archive: async (docId) => {
+    return api.post(`/documents/${docId}/archive`);
+  },
+
+  // Unarchive document
+  unarchive: async (docId) => {
+    return api.post(`/documents/${docId}/unarchive`);
+  },
+
+  // Get archived documents
+  getArchived: async () => {
+    return api.get('/documents/archived');
+  },
 };
 
 export default api;

@@ -8,7 +8,7 @@ const app = express();
 
 // CORS configuration
 app.use(cors({
-  origin: 'http://localhost:5174',
+  origin: ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   credentials: true
 }));
@@ -149,6 +149,16 @@ app.get('/api/documents', (req, res) => {
     const indexData = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
     let documents = [...indexData.documents];
     
+    // Filter out archived documents
+    documents = documents.filter(doc => {
+      const metadataPath = path.join(METADATA_PATH, `${doc.docId}.json`);
+      if (fs.existsSync(metadataPath)) {
+        const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+        return !metadata.isArchived;
+      }
+      return true; // Include if metadata doesn't exist
+    });
+    
     // Filter by date range
     if (dateFrom) {
       const from = new Date(dateFrom).getTime();
@@ -184,6 +194,47 @@ app.get('/api/documents', (req, res) => {
   }
 });
 
+// GET /api/documents/archived - Get all archived documents
+app.get('/api/documents/archived', (req, res) => {
+  try {
+    const indexData = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8'));
+    const archivedDocs = [];
+    
+    // Check each document's metadata for archived status
+    indexData.documents.forEach(doc => {
+      const metadataPath = path.join(METADATA_PATH, `${doc.docId}.json`);
+      if (fs.existsSync(metadataPath)) {
+        try {
+          const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+          if (metadata.isArchived) {
+            // Return only essential fields to avoid large payloads
+            archivedDocs.push({
+              docId: doc.docId,
+              filename: doc.filename,
+              uploadedDate: doc.uploadedDate,
+              person: doc.person,
+              subject: doc.subject,
+              date: doc.date,
+              label: doc.label,
+              color: doc.color
+            });
+          }
+        } catch (parseError) {
+          // Skip invalid metadata files
+          console.error(`Error parsing metadata for ${doc.docId}:`, parseError.message);
+        }
+      }
+    });
+    
+    // Sort by date (newest first)
+    archivedDocs.sort((a, b) => new Date(b.uploadedDate) - new Date(a.uploadedDate));
+    
+    res.json(archivedDocs);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // GET /api/documents/:docId
 app.get('/api/documents/:docId', (req, res) => {
   try {
@@ -214,6 +265,103 @@ app.get('/api/documents/:docId/history', (req, res) => {
     
     const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
     res.json(metadata.edits || []);
+    
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// GET /api/documents/:docId/file - Serve the actual document file
+app.get('/api/documents/:docId/file', (req, res) => {
+  try {
+    const { docId } = req.params;
+    const metadataPath = path.join(METADATA_PATH, `${docId}.json`);
+    
+    if (!fs.existsSync(metadataPath)) {
+      return res.status(404).json({ error: 'Document not found' });
+    }
+    
+    const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+    const filePath = metadata.filePath;
+    
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'File not found' });
+    }
+    
+    // Set appropriate content type
+    const ext = metadata.fileType.toLowerCase();
+    const contentTypes = {
+      pdf: 'application/pdf',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      txt: 'text/plain',
+      csv: 'text/csv',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      gif: 'image/gif',
+      webp: 'image/webp'
+    };
+    
+    res.setHeader('Content-Type', contentTypes[ext] || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${metadata.filename}"`);
+    
+    const fileStream = fs.createReadStream(filePath);
+    fileStream.pipe(res);
+    
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// POST /api/documents/:docId/archive - Archive a document
+app.post('/api/documents/:docId/archive', (req, res) => {
+  try {
+    const { docId } = req.params;
+    const metadataPath = path.join(METADATA_PATH, `${docId}.json`);
+    
+    if (!fs.existsSync(metadataPath)) {
+      return res.status(404).json({ error: 'Document not found' });
+    }
+    
+    const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+    metadata.isArchived = true;
+    metadata.archivedDate = new Date().toISOString();
+    
+    fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2));
+    
+    res.json({
+      success: true,
+      message: 'Document archived successfully',
+      docId
+    });
+    
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// POST /api/documents/:docId/unarchive - Unarchive a document
+app.post('/api/documents/:docId/unarchive', (req, res) => {
+  try {
+    const { docId } = req.params;
+    const metadataPath = path.join(METADATA_PATH, `${docId}.json`);
+    
+    if (!fs.existsSync(metadataPath)) {
+      return res.status(404).json({ error: 'Document not found' });
+    }
+    
+    const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+    metadata.isArchived = false;
+    delete metadata.archivedDate;
+    
+    fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2));
+    
+    res.json({
+      success: true,
+      message: 'Document unarchived successfully',
+      docId
+    });
     
   } catch (error) {
     res.status(400).json({ error: error.message });

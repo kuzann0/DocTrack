@@ -8,10 +8,17 @@
 .view-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border-color);
+}
+
+.view-header-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
 }
 
 .view-header h2 {
@@ -19,6 +26,24 @@
   font-size: 1.2rem;
   color: var(--text-primary);
   word-break: break-word;
+}
+
+.archived-badge {
+  display: inline-block;
+  background-color: #FFA500;
+  color: white;
+  padding: 0.3rem 0.7rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.view-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
 }
 
 .view-label-badge {
@@ -29,6 +54,42 @@
   font-weight: 600;
   color: white;
   flex-shrink: 0;
+}
+
+.archive-btn {
+  white-space: nowrap;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  background-color: #f5f5f5;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.archive-btn:hover:not(:disabled) {
+  background-color: #FF6B6B;
+  color: white;
+  border-color: #FF6B6B;
+}
+
+.archive-btn.unarchive {
+  background-color: #51CF66;
+  color: white;
+  border-color: #51CF66;
+}
+
+.archive-btn.unarchive:hover:not(:disabled) {
+  background-color: #40C057;
+  border-color: #40C057;
+}
+
+.archive-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .view-tabs {
