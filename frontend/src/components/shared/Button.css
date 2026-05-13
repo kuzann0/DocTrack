@@ -1,0 +1,117 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  transition: all 0.22s var(--spring);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Primary Button */
+.btn-primary {
+  background: var(--c-accent);
+  color: white;
+  box-shadow: 0 0 0 0.5px var(--c-accent);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3), 0 0 0 0.5px var(--c-accent);
+  transform: scale(1.02);
+}
+
+/* Secondary Button */
+.btn-secondary {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--c-label);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Outline Button */
+.btn-outline {
+  background: transparent;
+  color: var(--c-accent);
+  border: 0.5px solid var(--c-accent);
+}
+
+.btn-outline:hover {
+  background: rgba(0, 122, 255, 0.08);
+}
+
+/* Disabled State */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn-danger {
+  background: var(--danger-color);
+  color: white;
+  box-shadow: 0 2px 6px rgba(255, 59, 48, 0.15);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #e63939;
+  box-shadow: 0 4px 10px rgba(255, 59, 48, 0.25);
+}
+
+.btn-success {
+  background: var(--success-color);
+  color: white;
+  box-shadow: 0 2px 6px rgba(52, 199, 89, 0.15);
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #30b76e;
+  box-shadow: 0 4px 10px rgba(52, 199, 89, 0.25);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .btn {
+    padding: 0.65rem 1.25rem;
+    font-size: 0.9rem;
+  }
+}
